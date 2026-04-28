@@ -1,194 +1,193 @@
-﻿# Xperience Task — Event RSVP Manager
+﻿# Event RSVP Manager
 
-> **Xperience Educational Program — Task 01**
-> Practice guide: [Building a Design File from Scratch with an AI Partner](https://xperience.works/educational-content/building-a-design-file-from-scratch-with-an-ai-partner)
+Event RSVP Manager is a full-stack application for creating events, inviting participants with unique tokens, and managing RSVP responses with capacity and waitlist rules.
 
----
+## Project Overview
 
-## What is this task?
+- Hosts can create events and manage event status.
+- Hosts can generate invitation links by email.
+- Invitees can submit and update RSVP using token links.
+- Capacity is enforced for YES responses, with automatic waitlist placement.
+- If a confirmed attendee switches to NO, the next waitlisted attendee is promoted.
 
-You are given an empty full-stack scaffold (Spring Boot + React).
-Your job is **not** to just build features—it is to first produce a serious design file by following the 18-step guide above, using an AI partner (GitHub Copilot, ChatGPT, Claude, etc.).
+## Feature Summary
 
-Only after your design file is solid should you move on to implementation.
+- Event creation with title, description, date/time, location, host email, optional capacity.
+- Event status management: OPEN, CLOSED, CANCELLED, STARTED.
+- Invitation generation with unique token per invitation.
+- RSVP submission and update with statuses:
+  - YES_CONFIRMED
+  - YES_WAITLISTED
+  - NO
+  - MAYBE
+- RSVP lock behavior after event start time.
 
----
+## Architecture Summary
 
-## The Feature: Event RSVP Manager
+### Backend
 
-A small web application where users can host events and collect RSVPs from invitees.
+- Stack: Java 17, Spring Boot 4, Spring Data JPA, PostgreSQL.
+- Layers:
+  - Domain entities and enums
+  - Repository interfaces
+  - Service layer (business rules and transactions)
+  - REST controllers
 
-### Raw feature brief
+### Frontend
 
-- A user can create an event with a title, description, date/time, location, and optional max-capacity.
-- The creator becomes the **host** of that event.
-- The host can invite people by email.
-- Each invitee receives a unique link and can respond: **Yes / No / Maybe**.
-- The host sees a live attendance dashboard with counts and a list of attendees.
-- If the event has a max-capacity and it is reached, new "Yes" RSVPs go to a **waitlist**.
-- A waitlisted attendee automatically moves to confirmed if a confirmed attendee changes their RSVP to No.
-- The host can cancel the event or close it to further responses at any time.
-- An invitee can change their RSVP at any point **before** the event starts.
-- After the event start time, all RSVPs are locked.
+- Stack: React + TypeScript + Vite.
+- Structure:
+  - Minimal page components for host and invitee flows
+  - API service layer for backend communication
+  - Lightweight local storage utility for dashboard continuity
 
-Use this brief as input for **Step 02 – Capture the raw feature brief** in the guide.
+## Backend Endpoints
 
----
+### Event
 
-## Tech Stack (already set up for you)
+- POST /events
+  - Create event
+- PATCH /events/{id}/close
+  - Close event
+- PATCH /events/{id}/cancel
+  - Cancel event
 
-| Layer     | Technology                        |
-|-----------|-----------------------------------|
-| Backend   | Java 17, Spring Boot 4, Spring MVC, Spring Data JPA |
-| Database  | PostgreSQL                        |
-| Frontend  | React 19, TypeScript, Vite        |
+### Invitation
 
----
+- POST /events/{id}/invitations
+  - Create invitations for an event
 
-## Prerequisites
+### RSVP
 
-Make sure the following are installed on your machine:
+- POST /rsvp/{token}
+  - Submit RSVP
+- PATCH /rsvp/{token}
+  - Update RSVP
 
-- [ ] Java 17+
-- [ ] Maven (or use the included `mvnw` wrapper)
-- [ ] Node.js 20+
-- [ ] PostgreSQL (running locally on port 5432)
-- [ ] pgAdmin (PostgreSQL GUI client)
-- [ ] Git
-- [ ] VS Code
-- [ ] GitHub Copilot extension for VS Code
+## Frontend Pages
 
-### Install VS Code
+- Host Create Event page (/)
+  - Create event form and submit flow
+- Host Dashboard page (/host/dashboard)
+  - Event details, invitation creation, close/cancel controls, RSVP summary snapshot
+- Invitee RSVP page (/rsvp/{token})
+  - Submit and update RSVP by invitation token
 
-Download and install from [code.visualstudio.com](https://code.visualstudio.com/). Accept the defaults.
+## Local Setup Instructions
 
-### Install pgAdmin
+### Prerequisites
 
-Download and install from [pgadmin.org](https://www.pgadmin.org/download/). During installation, **set the PostgreSQL superuser password to `1234`**. Use pgAdmin to create the database and run SQL in the Setup step below.
+- Java 17+
+- Node.js 20+
+- PostgreSQL running locally
 
-### Install GitHub Copilot
-
-1. Open VS Code → press `Ctrl+Shift+X` to open the Extensions panel
-2. Search for **GitHub Copilot** and click **Install**
-3. When prompted, sign in with your GitHub account
-4. Also install **GitHub Copilot Chat** for the chat interface
-
-You'll use Copilot as your AI partner throughout the design phase.
-
----
-
-## Setup
-
-### 1. Clone the repository
+### 1. Clone
 
 ```bash
-git clone git@github.com:RamiY123/Xperience-Task-1-2026-04.git
+git clone https://github.com/mohammadsh99/Xperience-Task-1-2026-04-.git
 cd Xperience-Task-1-2026-04
 ```
 
-### 2. Create the database
-
-Open your PostgreSQL client and run:
+### 2. Create database and schema
 
 ```sql
 CREATE DATABASE hero;
 CREATE SCHEMA hero;
 ```
 
-The default credentials expected by the app are `postgres / 1234`.
-If you used a different password, update `hero-backend/src/main/resources/application.yml`.
+Default backend DB settings are configured in [hero-backend/src/main/resources/application.yml](hero-backend/src/main/resources/application.yml).
 
-### 3. Start the application
+### 3. Install frontend dependencies
 
-On Windows (PowerShell):
+```bash
+cd hero-frontend
+npm install
+cd ..
+```
+
+### 4. Run app
+
+Option A (Windows):
 
 ```powershell
 .\start.ps1
 ```
 
-This opens two terminal windows:
-- **Backend** → http://localhost:8280
-- **Frontend** → http://localhost:5171
+Option B (manual):
 
----
+```bash
+cd hero-backend
+./mvnw spring-boot:run
+```
 
-## Your Task
+```bash
+cd hero-frontend
+npm run dev
+```
 
-### Phase 1 — Design (mandatory)
+Default local URLs:
 
-Open `DESIGN.md` at the root of the repo. This is your design file.
+- Backend: http://localhost:8280
+- Frontend: http://localhost:5171
 
-Work through all **18 steps** of the guide with your AI partner:
+### 5. Frontend API base URL
 
-| # | Step |
-|---|------|
-| 01 | Choose the setup |
-| 02 | Capture the raw feature brief |
-| 03 | Write the problem statement |
-| 04 | Define goals and non-goals |
-| 05 | Capture context and constraints |
-| 06 | Separate facts, assumptions, and open questions |
-| 07 | Identify actors and workflows |
-| 08 | Define invariants |
-| 09 | Generate first-pass architecture |
-| 10 | Define data ownership and state model |
-| 11 | Add trust boundaries and security notes |
-| 12 | Add concurrency and correctness notes |
-| 13 | Add scalability and multi-tenancy notes |
-| 14 | Add risks and failure notes |
-| 15 | Generate alternatives and tradeoffs |
-| 16 | Add rollout / migration notes |
-| 17 | Assemble the first complete design draft |
-| 18 | Run the pre-review weakness check |
+Frontend uses `VITE_API_BASE_URL` if provided, otherwise defaults to `http://localhost:8080`.
 
-Each step produces a section you copy into `DESIGN.md`.
-Working notes and AI back-and-forth stay **out** of the file.
+Recommended local env file [hero-frontend/.env.local](hero-frontend/.env.local):
 
-> A good design file for this feature should cover: a clear problem statement, explicit state machines for both Event and RSVP, named invariants (capacity, lock-after-start, waitlist promotion), trust boundaries between host and invitee, and at least one concurrency scenario (two simultaneous RSVPs filling the last spot).
+```env
+VITE_API_BASE_URL=http://localhost:8280
+```
 
-### Phase 2 — Implementation (stretch goal)
+## Manual Testing Checklist
 
-Once your design file passes your own pre-review check (Step 18), implement the feature in the scaffold:
+### Event creation
 
-- Add JPA entities and repositories in `hero-backend/`
-- Add REST endpoints in a new controller
-- Wire up the React frontend in `hero-frontend/src/`
+- [ ] Create event with required fields.
+- [ ] Create event with optional capacity.
+- [ ] Verify event appears with OPEN status.
 
-Commit your design file and code separately so reviewers can read the design before the code.
+### Invitation flow
 
----
+- [ ] Open host dashboard for created event.
+- [ ] Create invitations with multiple emails.
+- [ ] Verify each invitation has a unique RSVP token link.
 
-## Deliverables
+### RSVP submit and update
 
-| Deliverable | Where |
-|-------------|-------|
-| Completed design file | `DESIGN.md` |
-| (Stretch) Working implementation | `hero-backend/` and `hero-frontend/` |
+- [ ] Submit RSVP as YES from invitee token page.
+- [ ] Update RSVP from YES to MAYBE or NO before event start.
+- [ ] Verify status updates are returned and reflected.
 
----
+### Capacity and waitlist
 
-## Evaluation Criteria
+- [ ] Create event with small capacity (for example 1).
+- [ ] Submit first YES and verify YES_CONFIRMED.
+- [ ] Submit second YES and verify YES_WAITLISTED.
+- [ ] Change confirmed RSVP to NO and verify waitlisted RSVP is promoted.
 
-Your design file will be reviewed against the **Definition of Success** from the guide:
+### Close and cancel
 
-- [ ] Clear problem statement
-- [ ] Bounded scope (explicit non-goals)
-- [ ] Visible assumptions, separated from facts
-- [ ] Explicit workflows for all key actors
-- [ ] Named invariants
-- [ ] Real architecture boundaries
-- [ ] Explicit state ownership
-- [ ] First-pass trust / concurrency / scale treatment
-- [ ] Visible risks and tradeoffs
-- [ ] Unresolved open questions listed
+- [ ] Close event and verify RSVP submit/update is rejected.
+- [ ] Cancel event and verify RSVP submit/update is rejected.
 
----
+### Lock after start
 
-## Tips
+- [ ] Create event in the near future and submit RSVP before start.
+- [ ] After start time passes, verify RSVP submit/update is rejected.
 
-- Follow the guide steps **in order**. Jumping to architecture before invariants produces weak design.
-- Interrogate AI output—do not copy it directly into `DESIGN.md`.
-- Open questions are a first-class section, not a cosmetic one.
-- Fluent AI output is not the same as disciplined output.
+## Known Limitations
 
-Good luck.
+- No authentication/authorization layer yet.
+- Host dashboard RSVP summary uses local snapshots from this browser session and not a dedicated backend read endpoint.
+- No real email delivery service; invitation links are generated and displayed only.
+- No automated integration or end-to-end test suite yet.
+
+## Future Improvements
+
+- Add authenticated host and invitee access control.
+- Add dashboard read endpoints for server-authoritative attendee/waitlist views.
+- Add pagination/filtering for events, invitations, and RSVP records.
+- Add automated test coverage (backend service/controller tests and frontend flow tests).
+- Add production-grade observability, validation hardening, and API documentation.
