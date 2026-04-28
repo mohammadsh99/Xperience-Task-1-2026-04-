@@ -1,35 +1,64 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { HostCreateEventPage } from "./pages/HostCreateEventPage";
+import { HostDashboardPage } from "./pages/HostDashboardPage";
+import { InviteeRsvpPage } from "./pages/InviteeRsvpPage";
+import { saveEvent } from "./services/localStore";
+import type { EventResponse } from "./types";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const path = window.location.pathname;
+  const query = new URLSearchParams(window.location.search);
+
+  const eventIdParam = query.get("eventId");
+  const parsedEventId = eventIdParam ? Number(eventIdParam) : null;
+  const initialEventId =
+    parsedEventId && Number.isInteger(parsedEventId) && parsedEventId > 0
+      ? parsedEventId
+      : null;
+
+  const isInviteePage = path.startsWith("/rsvp/");
+  const inviteeToken = isInviteePage ? path.replace("/rsvp/", "") : "";
+
+  const handleEventCreated = (event: EventResponse) => {
+    saveEvent(event);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
+    <div className="app-shell">
+      <header className="app-header">
+        <h1>Event RSVP Manager</h1>
+        <nav>
+          <a href="/">Create Event</a>
+          <a href="/host/dashboard">Host Dashboard</a>
+        </nav>
+      </header>
+
+      <main>
+        {isInviteePage ? (
+          inviteeToken ? (
+            <InviteeRsvpPage token={inviteeToken} />
+          ) : (
+            <section className="panel">
+              <h2>Invitee RSVP</h2>
+              <p className="error">Invalid RSVP token path.</p>
+            </section>
+          )
+        ) : path === "/host/dashboard" ? (
+          <HostDashboardPage initialEventId={initialEventId} />
+        ) : (
+          <HostCreateEventPage onEventCreated={handleEventCreated} />
+        )}
+      </main>
+
+      <footer className="app-footer">
         <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
+          API base URL:{" "}
+          {(import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ||
+            "http://localhost:8080"}
         </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+      </footer>
+    </div>
+  );
 }
 
-export default App
+export default App;
